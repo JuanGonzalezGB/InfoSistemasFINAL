@@ -19,3 +19,8 @@ Para activar el entorno virtual:
     source venv/bin/activate      # Linux/Mac
     venv\Scripts\activate         # Windows
 
+---------------------------------------------------------------------------------
+
+Debe tener mongodb instalado y andando, permitiendo conexiones localhost en el puerto 27017.
+
+Para esta versión, debe tener configurado mongodb para que admin sea 'admin' y la contraseña sea 'ADMINPASS', esto se puede cambiar directamente en este código en el módulo que encontrará en la carpeta infraestructura.
