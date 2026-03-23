@@ -31,7 +31,7 @@ class MongoConnection:
         # Verificar si la base de datos ya está inicializada
         if cls._db is None:
             # Definir la URI de conexión con autenticación
-            uri = "mongodb://admin:ADMINPASS@localhost:27017/?authSource=admin"
+            uri = "mongodb://admin:ADMINPASS@192.168.0.108:27017/?authSource=admin"
             # Crear el cliente MongoDB con la URI
             cls._client = MongoClient(uri)
             # Seleccionar la base de datos 'infosistemas'
