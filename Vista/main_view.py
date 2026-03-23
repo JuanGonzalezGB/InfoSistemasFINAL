@@ -33,7 +33,7 @@ class MainView:
 
         # Asignar la ventana raíz
         self.root = root
-
+        self.root.geometry('480x320')
         # ---------------- SCROLL SETUP ----------------
 
         # Crear canvas y scrollbar para hacer la ventana scrolleable
