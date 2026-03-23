@@ -33,9 +33,32 @@ class MainView:
 
         # Asignar la ventana raíz
         self.root = root
-        # Crear el marco principal con padding
-        self.frame = tk.Frame(self.root, padx=20, pady=20)
-        self.frame.pack(fill='both', expand=True)
+
+        # ---------------- SCROLL SETUP ----------------
+
+        # Crear canvas y scrollbar para hacer la ventana scrolleable
+        self.canvas = tk.Canvas(self.root)
+        self.scrollbar = tk.Scrollbar(self.root, orient="vertical", command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+
+        self.scrollbar.pack(side="right", fill="y")
+        self.canvas.pack(side="left", fill="both", expand=True)
+
+        # Crear el marco principal con padding dentro del canvas
+        self.frame = tk.Frame(self.canvas, padx=20, pady=20)
+        self.frame_window = self.canvas.create_window((0, 0), window=self.frame, anchor="nw")
+
+        # Actualizar la región de scroll cuando cambie el tamaño del frame
+        self.frame.bind("<Configure>", self._on_frame_configure)
+        # Ajustar el ancho del frame al canvas
+        self.canvas.bind("<Configure>", self._on_canvas_configure)
+
+        # Permitir scroll con la rueda del mouse
+        self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)          # Windows / macOS
+        self.canvas.bind_all("<Button-4>", self._on_mousewheel_linux)      # Linux scroll up
+        self.canvas.bind_all("<Button-5>", self._on_mousewheel_linux)      # Linux scroll down
+
+        # ----------------------------------------------
 
         # Inicializar el controlador de posts
         self.controladorPost = PostController()
@@ -145,6 +168,27 @@ class MainView:
 
         # Actualizar estado de botones de navegación
         self.update_navigation_buttons()
+
+    # ---------------- SCROLL HELPERS ----------------
+
+    def _on_frame_configure(self, event):
+        """Actualiza la región de scroll cuando cambia el tamaño del frame."""
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+
+    def _on_canvas_configure(self, event):
+        """Ajusta el ancho del frame interior al ancho del canvas."""
+        self.canvas.itemconfig(self.frame_window, width=event.width)
+
+    def _on_mousewheel(self, event):
+        """Maneja el scroll con la rueda del mouse en Windows y macOS."""
+        self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+    def _on_mousewheel_linux(self, event):
+        """Maneja el scroll con la rueda del mouse en Linux."""
+        if event.num == 4:
+            self.canvas.yview_scroll(-1, "units")
+        elif event.num == 5:
+            self.canvas.yview_scroll(1, "units")
 
     # ---------------- ACTIVAR MODO EDICIÓN ----------------
 
